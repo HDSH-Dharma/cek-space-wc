@@ -1,4 +1,4 @@
-# Cek ruang di samping kloset
+# Cek Space WC
 
 Unggah foto toilet, lalu AI memperkirakan selebar apa tempat berdiri di samping klosetnya. Jawabannya untuk dua ukuran, 55 cm dan 75 cm: **Cukup**, **Tidak cukup**, atau **Tidak bisa dipastikan**.
 
@@ -9,6 +9,10 @@ Unggah foto toilet, lalu AI memperkirakan selebar apa tempat berdiri di samping 
 ## Menjalankan
 
 Butuh Python 3.11 ke atas dan kunci API dari [Claude Console](https://platform.claude.com). Tiap foto memakai saldo API.
+
+```bash
+git clone https://github.com/HDSH-Dharma/cek-space-wc && cd cek-space-wc
+```
 
 ```bash
 pip install -r requirements.txt
@@ -28,7 +32,7 @@ Kunci API bisa diketik di halaman, atau disimpan lebih dulu di variabel `ANTHROP
 
 ## Seberapa tepat?
 
-Pertanyaan ke AI dan cara menghitung skornya diambil dari sebuah uji awal. Pada 35 foto dari 34 kamar mandi rumah, model yang diuji (keluarga Opus) salah bilang "cukup" 1 dari 39 kali, dengan batas atas 95% sebesar 13%.
+Pertanyaan ke AI dan cara menghitung skornya diambil dari uji awal di [wc-companion](https://github.com/HDSH-Dharma/wc-companion). Pada 35 foto dari 34 kamar mandi rumah, model yang diuji (keluarga Opus) salah bilang "cukup" 1 dari 39 kali, dengan batas atas 95% sebesar 13%.
 
 Angka itu belum tentu berlaku untuk fotomu:
 
