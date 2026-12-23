@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import streamlit as st
 
 from penilai.galat import GalatPenilaian
@@ -10,6 +12,7 @@ from tampilan.kartu_hasil import tampilkan_gagal, tampilkan_hasil
 from tampilan.panel_koneksi import pilih_koneksi
 
 JENIS_FOTO = ['jpg', 'jpeg', 'png', 'webp']
+GAMBAR_AREA = Path(__file__).parent / 'gambar' / 'area.svg'
 
 
 def main() -> None:
@@ -26,9 +29,10 @@ def main() -> None:
 
 def tampilkan_pembuka() -> None:
     st.title('Cek ruang di samping kloset')
-    st.write('Unggah foto toilet. AI memperkirakan selebar apa tempat berdiri di samping klosetnya.')
-    st.warning('Ini alat uji coba dan bisa salah. Cukup menurut ukuran belum tentu aman untuk dibantu pindah. '
-               'Kalau bisa, tetap minta orang di lokasi mengukurnya.')
+    st.write('Unggah foto toilet. AI menilai apakah lantai di samping klosetnya cukup lega untuk orang yang membantu.')
+    st.image(GAMBAR_AREA.read_text(encoding='utf-8'), caption='Cukup kalau kotak kuning ini kosong di salah satu sisi kloset.')
+    st.warning('Ini alat uji coba dan bisa salah, terutama kalau ada kaca shower. Cukup menurut ukuran belum tentu aman '
+               'untuk dibantu pindah. Kalau bisa, tetap minta orang di lokasi mengukurnya.')
     st.caption('Foto dikirim ke Anthropic untuk dinilai. Jangan unggah foto yang ada orangnya.')
 
 

@@ -7,44 +7,36 @@ from skor.pasangan import Pasangan
 from skor.penghitung_skor import PenghitungSkor
 from tampilan.kartu_hasil import LABEL
 
-KOLOM_UKURAN = 'Ukuran asli (cm)'
-CARA_UKUR = ('Ukur dari sisi kloset ke benda pertama di sampingnya, di sisi yang lebih lega, '
-             'pada lantai sepanjang 50 cm yang paling lapang. Keset tidak dihitung.')
+BELUM, KOSONG, TERHALANG = 'Belum diukur', 'Kosong', 'Ada penghalang'
+CARA_UKUR = ('Ukur kotak 60 x 70 cm seperti di gambar, di sisi kloset yang lebih lega. Pilih "Kosong" kalau tidak ada '
+             'benda setinggi 10 cm sampai 1 meter di dalamnya, termasuk yang menggantung dan kaca. Keset tidak dihitung.')
 
 
 def tampilkan_skor(hasil_per_foto: dict[str, Hasil]) -> None:
     st.header('Cek ketepatannya')
-    st.write('Punya ukuran aslinya? Isi kolom terakhir, lalu skornya muncul di bawah tabel.')
+    st.write('Sudah mengukur di lokasi? Pilih keadaan aslinya untuk tiap foto, lalu skornya muncul di bawah.')
     st.caption(CARA_UKUR)
-    tabel = _isi_ukuran(hasil_per_foto)
-    st.download_button('Unduh tabel (CSV)', tabel.to_csv(index=False), 'hasil.csv', 'text/csv')
-    pasangan = _pasangkan(tabel, hasil_per_foto)
+    keadaan = {nama: _tanya_keadaan(nama, hasil) for nama, hasil in hasil_per_foto.items()}
+    pasangan = [Pasangan(hasil_per_foto[nama], asli == KOSONG) for nama, asli in keadaan.items() if asli != BELUM]
     if pasangan:
         _tampilkan_laporan(PenghitungSkor().hitung(pasangan))
+    st.download_button('Unduh hasil (CSV)', _jadi_csv(hasil_per_foto, keadaan), 'hasil.csv', 'text/csv')
 
 
-def _isi_ukuran(hasil_per_foto: dict[str, Hasil]) -> pd.DataFrame:
-    tabel = pd.DataFrame([_jadi_baris(nama, hasil) for nama, hasil in hasil_per_foto.items()])
-    kolom_terkunci = [kolom for kolom in tabel.columns if kolom != KOLOM_UKURAN]
-    pengaturan = {KOLOM_UKURAN: st.column_config.NumberColumn(min_value=0, max_value=1000, step=1)}
-    return st.data_editor(tabel, disabled=kolom_terkunci, column_config=pengaturan, hide_index=True)
+def _tanya_keadaan(nama: str, hasil: Hasil) -> str:
+    return st.radio(f'**{nama}** (AI: {LABEL[hasil.answer].lower()})', [BELUM, KOSONG, TERHALANG],
+                    horizontal=True, key=f'keadaan {nama}')
 
 
-def _jadi_baris(nama: str, hasil: Hasil) -> dict:
-    return {'Foto': nama, 'Perkiraan AI (cm)': hasil.side_cm, 'Untuk 55 cm': LABEL[hasil.n55],
-            'Untuk 75 cm': LABEL[hasil.n75], KOLOM_UKURAN: float('nan')}
-
-
-def _pasangkan(tabel: pd.DataFrame, hasil_per_foto: dict[str, Hasil]) -> list[Pasangan]:
-    terisi = tabel.dropna(subset=[KOLOM_UKURAN])
-    return [Pasangan(hasil_per_foto[baris['Foto']], baris[KOLOM_UKURAN]) for _, baris in terisi.iterrows()]
+def _jadi_csv(hasil_per_foto: dict[str, Hasil], keadaan: dict[str, str]) -> str:
+    baris = [{'Foto': nama, 'Jawaban AI': LABEL[hasil.answer], 'Penghalang': hasil.blocker,
+              'Keadaan aslinya': keadaan[nama]} for nama, hasil in hasil_per_foto.items()]
+    return pd.DataFrame(baris).to_csv(index=False)
 
 
 def _tampilkan_laporan(laporan: LaporanSkor) -> None:
-    kolom = st.columns(4)
+    kolom = st.columns(3)
     kolom[0].metric('Salah bilang cukup', f'{laporan.salah_cukup} dari {laporan.kasus_tidak_cukup}')
     kolom[1].metric('Benar kalau yakin', f'{laporan.benar_saat_yakin} dari {laporan.jawaban_yakin}')
     kolom[2].metric('Cukup dan dikenali', f'{laporan.dikenali_cukup} dari {laporan.kasus_cukup}')
-    kolom[3].metric('Meleset (nilai tengah)', f'{laporan.galat_tengah_cm:.0f} cm')
-    st.caption(f'Dari {laporan.jumlah_foto} foto, masing-masing diuji untuk 55 cm dan 75 cm. '
-               'Yang paling berbahaya adalah salah bilang cukup.')
+    st.caption(f'Dari {laporan.jumlah_foto} foto. Yang paling berbahaya adalah salah bilang cukup.')

@@ -10,4 +10,3 @@ class LaporanSkor:
     kasus_cukup: int
     benar_saat_yakin: int
     jawaban_yakin: int
-    galat_tengah_cm: float
